@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LatchLink</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; }
+body { font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.5rem; margin: 0; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+form { border: 1px solid #8886; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+label { display: block; margin: .75rem 0; }
+label.check { display: flex; gap: .5rem; align-items: baseline; }
+input:not([type=checkbox]), select { font: inherit; box-sizing: border-box; width: 100%; padding: .4rem; }
+button { font: inherit; padding: .4rem 1rem; }
+small { display: block; opacity: .75; }
+.buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 .75rem; }
+.message { margin: .75rem 0 0; min-height: 1.5em; }
+</style>
+
+<h1>LatchLink</h1>
+<p id="status" role="status">Loading…</p>
+
+<form id="mouse">
+  <h2>With a mouse</h2>
+  <label>Act as
+    <select name="output">
+      <option value="0">SNES mouse</option>
+      <option value="1">Vaus paddle (Arkanoid, experimental)</option>
+    </select>
+    <small>The paddle works only on NES port 2, with D3 and D4 wired. It uses horizontal motion, and either button fires.</small>
+  </label>
+  <label>Motion scale
+    <input name="scale" type="number" min="0.01" max="16" step="any" required>
+    <small>The default is 0.25; adjust up or down. Higher-resolution devices need less; 1 passes counts through unchanged.</small>
+  </label>
+  <label>Backlog limit
+    <input name="max_pending" type="number" min="1" max="1023" step="1" required>
+    <small>Counts kept per axis between reads. A mouse report carries 127; more makes motion continue after a fast spin. For the paddle, this limits its speed.</small>
+  </label>
+  <label class="check"><input name="swap_xy" type="checkbox"> Swap X and Y</label>
+  <label class="check"><input name="invert_x" type="checkbox"> Invert X</label>
+  <label class="check"><input name="invert_y" type="checkbox"> Invert Y</label>
+  <label class="check"><input name="curve" type="checkbox"> SNES mouse: apply the original speed curve</label>
+  <label class="check"><input name="restore" type="checkbox"> SNES mouse: keep motion the console didn't finish reading</label>
+
+  <h2>With a gamepad</h2>
+  <label>Act as
+    <select name="pad_output">
+      <option value="2">NES controller</option>
+      <option value="3">SNES controller</option>
+    </select>
+    <small>LatchLink switches when you plug in a mouse or a gamepad. With both attached, the last one to press a button is used.</small>
+  </label>
+  <label>Button layout
+    <select name="preset">
+      <option value="2,1,9,10,3,4,5,6">PlayStation style (most gamepads)</option>
+      <option value="1,4,11,12,2,5,7,8">8BitDo and Android style</option>
+      <option value="3,4,9,10,2,1,5,6">SNES-style USB pads</option>
+      <option value="">Custom</option>
+    </select>
+    <small>USB gamepads number their buttons differently. If none of these fits, enter the USB button number for each controller button below, or 0 for none. An NES controller uses only A, B, Select and Start.</small>
+  </label>
+  <div class="buttons">
+    <label>B <input name="pad_b" type="number" min="0" max="32" required></label>
+    <label>A <input name="pad_a" type="number" min="0" max="32" required></label>
+    <label>Y <input name="pad_y" type="number" min="0" max="32" required></label>
+    <label>X <input name="pad_x" type="number" min="0" max="32" required></label>
+    <label>L <input name="pad_l" type="number" min="0" max="32" required></label>
+    <label>R <input name="pad_r" type="number" min="0" max="32" required></label>
+    <label>Select <input name="pad_select" type="number" min="0" max="32" required></label>
+    <label>Start <input name="pad_start" type="number" min="0" max="32" required></label>
+  </div>
+  <p id="held" hidden></p>
+  <button disabled>Save</button>
+  <p class="message" role="status"></p>
+</form>
+
+<form id="wifi" hidden>
+  <h2>Wi-Fi</h2>
+  <label>Network name
+    <input name="ssid" maxlength="32" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <small>Leave empty to go back to the setup network.</small>
+  </label>
+  <label>Password
+    <input name="password" type="password" minlength="8" maxlength="63" autocomplete="off">
+    <small id="password-hint"></small>
+  </label>
+  <button disabled>Save and restart</button>
+  <p class="message" role="status"></p>
+</form>
+
+<p><small id="version"></small></p>
+
+<script>
+const mouse = document.getElementById('mouse').elements;
+const wifi = document.getElementById('wifi').elements;
+const flags = ['swap_xy', 'invert_x', 'invert_y', 'curve', 'restore'];
+// In the order the presets list them.
+const padButtons = ['pad_b', 'pad_y', 'pad_select', 'pad_start', 'pad_a', 'pad_x', 'pad_l', 'pad_r'];
+const HELD_POLL_MS = 500;
+let state;
+
+function showStatus() {
+  document.getElementById('status').textContent = state.usb_network
+    ? 'Connected over USB. A mouse or gamepad can\'t be used until LatchLink is powered on without a computer.'
+    : ([state.attached && `USB mouse ${state.mouse}`, state.pad_attached && `USB gamepad ${state.pad}`]
+      .filter(Boolean).join(' and ') || 'No USB mouse or gamepad') + ' connected'
+    + (state.setup ? ', setup network' : `, on ${state.ssid}`);
+}
+
+function showMouse() {
+  mouse.output.value = state.output;
+  mouse.scale.value = +(state.scale_q8 / 256).toFixed(4);
+  mouse.max_pending.value = state.max_pending;
+  flags.forEach(name => { mouse[name].checked = !!state[name]; });
+  mouse.pad_output.value = state.pad_output;
+  padButtons.forEach(name => { mouse[name].value = state[name]; });
+  showPreset();
+}
+
+function showPreset() {
+  const layout = padButtons.map(name => +mouse[name].value).join();
+  const known = [...mouse.preset.options].some(option => option.value === layout);
+  mouse.preset.value = known ? layout : '';
+}
+
+function showHeld() {
+  const held = [];
+  for (let i = 0; i < 32; i++) {
+    if (state.pad_held / 2 ** i & 1) held.push(i + 1);
+  }
+  const line = document.getElementById('held');
+  line.hidden = !state.pad_attached;
+  line.textContent = `USB buttons held now: ${held.join(', ') || 'none'}`;
+}
+
+function showWifi() {
+  document.getElementById('wifi').hidden = !!state.usb_network;
+  wifi.ssid.value = state.ssid;
+  document.getElementById('password-hint').textContent = state.has_password
+    ? 'Leave empty to keep the saved password.' : 'Leave empty for an open network.';
+}
+
+async function request(path, body) {
+  const response = await fetch(path, body && {
+    method: 'POST', headers: {'X-LatchLink': '1'}, body: new URLSearchParams(body),
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+function onSubmit(id, save) {
+  const form = document.getElementById(id);
+  const button = form.querySelector('button');
+  const message = form.querySelector('.message');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    button.disabled = true;
+    message.textContent = 'Saving…';
+    try {
+      message.textContent = await save();
+    } catch (error) {
+      message.textContent = `Not saved: ${error.message}`;
+    }
+    button.disabled = false;
+  });
+}
+
+mouse.preset.addEventListener('change', () => {
+  if (!mouse.preset.value) return;
+  mouse.preset.value.split(',').forEach((number, i) => { mouse[padButtons[i]].value = number; });
+});
+padButtons.forEach(name => mouse[name].addEventListener('input', showPreset));
+
+// Updates only the status, never the form, which may hold unsaved changes.
+async function pollHeld() {
+  if (!document.hidden) {
+    try {
+      const {attached, mouse: id, pad, pad_attached, pad_held} = await request('/api/state');
+      Object.assign(state, {attached, mouse: id, pad, pad_attached, pad_held});
+      showStatus();
+      showHeld();
+    } catch (error) {
+      // Out of reach for now, e.g. while restarting. The next poll tries again.
+    }
+  }
+  setTimeout(pollHeld, HELD_POLL_MS);
+}
+
+onSubmit('mouse', async () => {
+  const body = {
+    output: mouse.output.value,
+    scale_q8: Math.max(1, Math.round(mouse.scale.value * 256)),
+    max_pending: mouse.max_pending.value,
+    pad_output: mouse.pad_output.value,
+  };
+  padButtons.forEach(name => { body[name] = mouse[name].value; });
+  flags.forEach(name => { body[name] = mouse[name].checked ? 1 : 0; });
+  state = await request('/api/mouse', body);
+  showStatus();
+  showMouse();
+  return state.usb_network ? 'Saved. You can unplug LatchLink now.'
+    : 'Saved. The new settings are in use.';
+});
+
+onSubmit('wifi', async () => {
+  const body = {ssid: wifi.ssid.value};
+  if (wifi.password.value) body.password = wifi.password.value;
+  await request('/api/wifi', body);
+  return body.ssid
+    ? `Saved. Restarting to join ${body.ssid}; then open http://latchlink.local from that network. `
+      + 'If it can\'t join within 30 seconds, the setup network comes back.'
+    : 'Saved. Restarting with the setup network.';
+});
+
+request('/api/state').then(result => {
+  state = result;
+  document.getElementById('version').textContent = `Firmware ${state.version}`;
+  showStatus();
+  showMouse();
+  showWifi();
+  document.querySelectorAll('button').forEach(button => { button.disabled = false; });
+  // Over USB there can't be a gamepad to watch.
+  if (!state.usb_network) pollHeld();
+}).catch(error => {
+  document.getElementById('status').textContent = `Couldn't load the settings: ${error.message}`;
+});
+</script>
+</html>

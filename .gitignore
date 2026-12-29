@@ -1,0 +1,6 @@
+.deps/
+build*/
+examples/*/unmodified/
+docs/VALIDATION.md
+docs/UPSTREAM_NOTES.md
+

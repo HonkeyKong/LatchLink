@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake -S tests -B build-tests -G Ninja
+      - run: cmake --build build-tests
+      - run: ctest --test-dir build-tests --output-on-failure
+
+  # The UF2s aren't uploaded: the plain Pico build uses a USB ID that is reserved
+  # for private testing, see src/firmware/usb_descriptors.c.
+  firmware:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: pico
+            submodules: lib/tinyusb lib/lwip
+          - board: pico_w
+            submodules: lib/tinyusb lib/lwip lib/cyw43-driver
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+      - name: Fetch the Pico SDK
+        run: |
+          git clone -b 2.2.0 --depth 1 https://github.com/raspberrypi/pico-sdk.git .deps/pico-sdk
+          git -C .deps/pico-sdk submodule update --init --depth 1 ${{ matrix.submodules }}
+      - run: cmake -S . -B build -G Ninja -DPICO_BOARD=${{ matrix.board }}
+      - run: cmake --build build

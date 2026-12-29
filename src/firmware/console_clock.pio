@@ -1,0 +1,23 @@
+; Queues one FIFO entry per rising edge of the console clock, so that core 1
+; can't miss edges while it is busy with a latch.
+;
+; A level counts only if it is still there FILTER cycles after it first shows
+; up, which rejects ringing on the slow edges of a MOSFET level shifter. At
+; 168 MHz that is about 50 ns, well short of the console's clock pulses.
+;
+; Both the WAIT and the JMP pin must be mapped to the clock.
+
+.program console_clock
+.define FILTER 7
+
+.wrap_target
+await_low:
+    wait 0 pin 0 [FILTER]
+    jmp pin await_low
+await_high:
+    wait 1 pin 0 [FILTER]
+    jmp pin rising_edge
+    jmp await_high
+rising_edge:
+    push block              ; the value is meaningless, only the count matters
+.wrap

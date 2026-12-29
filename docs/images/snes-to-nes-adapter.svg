@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 960" width="920" height="960" role="img" aria-labelledby="t d" font-family="Helvetica, Arial, sans-serif">
+<title id="t">SNES to NES adapter wiring</title>
+<desc id="d">SNES socket to NES plug, joined by signal: pin 1 +5 V white to white; pin 2 clock yellow to red; pin 3 latch orange to orange; pin 4 D0 red to yellow; pin 7 ground brown to brown. SNES pins 5 and 6 and NES D3 and D4 are not connected. Connector shapes: SNES contacts 1 to 7 run from the flat end to the rounded end. On the NES, from the cut corner, the column of four is GND, CLK, OUT, D0 and the column of three is +5 V, D3, D4.</desc>
+<rect width="920" height="960" fill="#ffffff"/>
+<text x="24" y="34" font-size="20" text-anchor="start" font-weight="bold" fill="#1c1f24">SNES to NES adapter</text>
+<text x="24" y="56" font-size="13" text-anchor="start" font-weight="normal" fill="#4a505a">Made from the leftover socket end of the SNES extension cable and the plug end of an NES one.</text>
+<rect x="24" y="80" width="150" height="60" rx="8" fill="#ffffff" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="99.0" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">LatchLink</text>
+<text x="99.0" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">ends in an SNES plug</text>
+<rect x="270" y="80" width="380" height="60" rx="8" fill="#eef1f5" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="460.0" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">Adapter</text>
+<text x="460.0" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">SNES socket  —  NES plug</text>
+<rect x="746" y="80" width="150" height="60" rx="8" fill="#ffffff" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="821.0" y="106" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">NES</text>
+<text x="821.0" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">controller port</text>
+<polyline points="174,110 270,110" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="174,110 270,110" fill="none" stroke="#8a8f98" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="650,110 746,110" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="650,110 746,110" fill="none" stroke="#8a8f98" stroke-width="4" stroke-linejoin="round"/>
+<rect x="24" y="176" width="210" height="330" rx="8" fill="#eef1f5" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="129" y="202" font-size="15" text-anchor="middle" font-weight="bold" fill="#1c1f24">SNES socket</text>
+<text x="129" y="220" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">controller end of the cable</text>
+<rect x="686" y="176" width="210" height="330" rx="8" fill="#eef1f5" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="791" y="202" font-size="15" text-anchor="middle" font-weight="bold" fill="#1c1f24">NES plug</text>
+<text x="791" y="220" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">console end of the cable</text>
+<text x="460" y="202" font-size="13" text-anchor="middle" font-weight="bold" fill="#1c1f24">Splice</text>
+<polyline points="234,256 460,256" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="234,256 460,256" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="460,256 686,256" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="460,256 686,256" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="460" cy="256" r="6" fill="#1c1f24"/>
+<text x="224" y="261" font-size="14" text-anchor="end" font-weight="normal" fill="#1c1f24">1: +5 V</text>
+<text x="696" y="261" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">+5 V</text>
+<text x="347" y="247" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">white</text>
+<text x="573" y="247" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">white</text>
+<polyline points="234,306 460,306" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="234,306 460,306" fill="none" stroke="#f7d308" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="460,306 686,306" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="460,306 686,306" fill="none" stroke="#d62828" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="460" cy="306" r="6" fill="#1c1f24"/>
+<text x="224" y="311" font-size="14" text-anchor="end" font-weight="normal" fill="#1c1f24">2: CLK</text>
+<text x="696" y="311" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">CLK</text>
+<text x="347" y="297" font-size="12" text-anchor="middle" font-weight="bold" fill="#1c1f24">yellow</text>
+<text x="573" y="297" font-size="12" text-anchor="middle" font-weight="bold" fill="#1c1f24">red</text>
+<polyline points="234,356 460,356" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="234,356 460,356" fill="none" stroke="#f28c28" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="460,356 686,356" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="460,356 686,356" fill="none" stroke="#f28c28" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="460" cy="356" r="6" fill="#1c1f24"/>
+<text x="224" y="361" font-size="14" text-anchor="end" font-weight="normal" fill="#1c1f24">3: OUT (latch)</text>
+<text x="696" y="361" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">OUT (latch)</text>
+<text x="347" y="347" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">orange</text>
+<text x="573" y="347" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">orange</text>
+<polyline points="234,406 460,406" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="234,406 460,406" fill="none" stroke="#d62828" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="460,406 686,406" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="460,406 686,406" fill="none" stroke="#f7d308" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="460" cy="406" r="6" fill="#1c1f24"/>
+<text x="224" y="411" font-size="14" text-anchor="end" font-weight="normal" fill="#1c1f24">4: D0</text>
+<text x="696" y="411" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">D0</text>
+<text x="347" y="397" font-size="12" text-anchor="middle" font-weight="bold" fill="#1c1f24">red</text>
+<text x="573" y="397" font-size="12" text-anchor="middle" font-weight="bold" fill="#1c1f24">yellow</text>
+<polyline points="234,456 460,456" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="234,456 460,456" fill="none" stroke="#8b5a2b" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="460,456 686,456" fill="none" stroke="#1c1f24" stroke-width="7" stroke-linejoin="round"/>
+<polyline points="460,456 686,456" fill="none" stroke="#8b5a2b" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="460" cy="456" r="6" fill="#1c1f24"/>
+<text x="224" y="461" font-size="14" text-anchor="end" font-weight="normal" fill="#1c1f24">7: GND</text>
+<text x="696" y="461" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">GND</text>
+<text x="347" y="447" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">brown</text>
+<text x="573" y="447" font-size="12" text-anchor="middle" font-weight="normal" fill="#1c1f24">brown</text>
+<text x="129" y="490" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">5, 6 not connected</text>
+<text x="791" y="490" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">D3, D4 not connected</text>
+<text x="24" y="546" font-size="17" text-anchor="start" font-weight="bold" fill="#1c1f24">Finding the contacts</text>
+<rect x="24" y="564" width="520" height="300" rx="8" fill="#ffffff" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="284" y="592" font-size="15" text-anchor="middle" font-weight="bold" fill="#1c1f24">SNES controller connector</text>
+<path d="M52 650 H470 A40 40 0 0 1 470 730 H52 Z" fill="#d5dae1" stroke="#1c1f24" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="297" y1="650" x2="297" y2="730" stroke="#1c1f24" stroke-width="2.5"/>
+<circle cx="86" cy="690" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2"/>
+<text x="86" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">1</text>
+<text x="86" y="756" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">+5 V</text>
+<text x="86" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">white</text>
+<circle cx="142" cy="690" r="15" fill="#f7d308" stroke="#1c1f24" stroke-width="2"/>
+<text x="142" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">2</text>
+<text x="142" y="756" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">CLK</text>
+<text x="142" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">yellow</text>
+<circle cx="198" cy="690" r="15" fill="#f28c28" stroke="#1c1f24" stroke-width="2"/>
+<text x="198" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">3</text>
+<text x="198" y="756" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">OUT</text>
+<text x="198" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">orange</text>
+<circle cx="254" cy="690" r="15" fill="#d62828" stroke="#1c1f24" stroke-width="2"/>
+<text x="254" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">4</text>
+<text x="254" y="756" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">D0</text>
+<text x="254" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">red</text>
+<circle cx="340" cy="690" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="340" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">5</text>
+<text x="340" y="756" font-size="14" text-anchor="middle" font-weight="normal" fill="#1c1f24">D1</text>
+<text x="340" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">unused</text>
+<circle cx="396" cy="690" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="396" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">6</text>
+<text x="396" y="756" font-size="14" text-anchor="middle" font-weight="normal" fill="#1c1f24">IO</text>
+<text x="396" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">unused</text>
+<circle cx="452" cy="690" r="15" fill="#8b5a2b" stroke="#1c1f24" stroke-width="2"/>
+<text x="452" y="695" font-size="14" text-anchor="middle" font-weight="bold" fill="#ffffff">7</text>
+<text x="452" y="756" font-size="14" text-anchor="middle" font-weight="bold" fill="#1c1f24">GND</text>
+<text x="452" y="775" font-size="12" text-anchor="middle" font-weight="normal" fill="#4a505a">brown</text>
+<text x="52" y="636" font-size="12" text-anchor="start" font-weight="normal" fill="#4a505a">flat end</text>
+<text x="510" y="636" font-size="12" text-anchor="end" font-weight="normal" fill="#4a505a">rounded end</text>
+<text x="284" y="814" font-size="13" text-anchor="middle" font-weight="normal" fill="#1c1f24">Count from the flat end: pin 1 is +5 V.</text>
+<text x="284" y="836" font-size="13" text-anchor="middle" font-weight="normal" fill="#1c1f24">Four contacts, a divider, then three. GND is at the rounded end.</text>
+<rect x="564" y="564" width="332" height="300" rx="8" fill="#ffffff" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="730" y="592" font-size="15" text-anchor="middle" font-weight="bold" fill="#1c1f24">NES controller connector</text>
+<path d="M676 612 H722 L784 664 V800 H676 Z" fill="#d5dae1" stroke="#1c1f24" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="703" cy="636" r="15" fill="#8b5a2b" stroke="#1c1f24" stroke-width="2"/>
+<text x="666" y="636" font-size="14" text-anchor="end" font-weight="bold" fill="#1c1f24">GND</text>
+<text x="666" y="651" font-size="12" text-anchor="end" font-weight="normal" fill="#4a505a">brown</text>
+<circle cx="703" cy="682" r="15" fill="#d62828" stroke="#1c1f24" stroke-width="2"/>
+<text x="666" y="682" font-size="14" text-anchor="end" font-weight="bold" fill="#1c1f24">CLK</text>
+<text x="666" y="697" font-size="12" text-anchor="end" font-weight="normal" fill="#4a505a">red</text>
+<circle cx="703" cy="728" r="15" fill="#f28c28" stroke="#1c1f24" stroke-width="2"/>
+<text x="666" y="728" font-size="14" text-anchor="end" font-weight="bold" fill="#1c1f24">OUT</text>
+<text x="666" y="743" font-size="12" text-anchor="end" font-weight="normal" fill="#4a505a">orange</text>
+<circle cx="703" cy="774" r="15" fill="#f7d308" stroke="#1c1f24" stroke-width="2"/>
+<text x="666" y="774" font-size="14" text-anchor="end" font-weight="bold" fill="#1c1f24">D0</text>
+<text x="666" y="789" font-size="12" text-anchor="end" font-weight="normal" fill="#4a505a">yellow</text>
+<circle cx="757" cy="682" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2"/>
+<text x="794" y="682" font-size="14" text-anchor="start" font-weight="bold" fill="#1c1f24">+5 V</text>
+<text x="794" y="697" font-size="12" text-anchor="start" font-weight="normal" fill="#4a505a">white</text>
+<circle cx="757" cy="728" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="794" y="728" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">D3</text>
+<text x="794" y="743" font-size="12" text-anchor="start" font-weight="normal" fill="#4a505a">unused</text>
+<circle cx="757" cy="774" r="15" fill="#ffffff" stroke="#1c1f24" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="794" y="774" font-size="14" text-anchor="start" font-weight="normal" fill="#1c1f24">D4</text>
+<text x="794" y="789" font-size="12" text-anchor="start" font-weight="normal" fill="#4a505a">unused</text>
+<text x="764" y="634" font-size="12" text-anchor="start" font-weight="normal" fill="#4a505a">cut corner</text>
+<text x="730" y="826" font-size="13" text-anchor="middle" font-weight="normal" fill="#1c1f24">The cut corner is between GND and +5 V.</text>
+<text x="730" y="846" font-size="13" text-anchor="middle" font-weight="normal" fill="#1c1f24">D0 is at the far end of the column of four.</text>
+<rect x="24" y="882" width="872" height="62" rx="8" fill="#fff6d6" stroke="#1c1f24" stroke-width="1.5"/>
+<text x="40" y="907" font-size="14" text-anchor="start" font-weight="bold" fill="#1c1f24">Join by signal, not by color: yellow and red swap.</text>
+<text x="40" y="930" font-size="13" text-anchor="start" font-weight="normal" fill="#1c1f24">Colors are the official ones. Extension cables often differ, so check every wire against its contact with a meter.</text>
+</svg>

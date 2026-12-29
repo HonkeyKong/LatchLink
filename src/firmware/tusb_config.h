@@ -1,0 +1,79 @@
+/*
+ * The MIT License (MIT)
+ *
+ * Copyright (c) 2019 Ha Thach (tinyusb.org)
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ *
+ */
+
+#ifndef _TUSB_CONFIG_H_
+#define _TUSB_CONFIG_H_
+
+#ifdef __cplusplus
+ extern "C" {
+#endif
+
+// Native USB port as host; upstream used Pico-PIO-USB here instead. With the USB
+// network it can start as a device, see usb_network.c.
+#ifdef LATCHLINK_USB_NETWORK
+#define CFG_TUSB_RHPORT0_MODE       (OPT_MODE_HOST | OPT_MODE_DEVICE)
+#define CFG_TUD_ENABLED             1
+#else
+#define CFG_TUSB_RHPORT0_MODE       OPT_MODE_HOST
+#define CFG_TUD_ENABLED             0
+#endif
+#define CFG_TUSB_OS                 OPT_OS_PICO
+
+#define CFG_TUH_ENABLED             1
+#define CFG_TUH_RPI_PIO_USB         0
+
+#ifndef CFG_TUSB_MEM_SECTION
+#define CFG_TUSB_MEM_SECTION
+#endif
+
+#ifndef CFG_TUSB_MEM_ALIGN
+#define CFG_TUSB_MEM_ALIGN          __attribute__ ((aligned(4)))
+#endif
+
+// Size of buffer to hold descriptors and other data used for enumeration. A mouse
+// whose report descriptor doesn't fit can't be used.
+#define CFG_TUH_ENUMERATION_BUFSIZE 1024
+
+// The active PS/2 converter may present itself through a hub.
+#define CFG_TUH_HUB                 1
+#define CFG_TUH_DEVICE_MAX          (CFG_TUH_HUB ? 4 : 1)
+
+#define CFG_TUH_HID                 4
+#define CFG_TUH_HID_EPIN_BUFSIZE    64
+#define CFG_TUH_HID_EPOUT_BUFSIZE   64
+
+#ifdef LATCHLINK_USB_NETWORK
+#define CFG_TUD_ENDPOINT0_SIZE      64
+#define CFG_TUD_NCM                 1
+// Each holds two full frames, so these take a whole TCP send buffer.
+#define CFG_TUD_NCM_IN_NTB_N        3
+#define CFG_TUD_NCM_OUT_NTB_N       2
+#endif
+
+#ifdef __cplusplus
+ }
+#endif
+
+#endif /* _TUSB_CONFIG_H_ */

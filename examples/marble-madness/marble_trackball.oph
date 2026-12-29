@@ -1,0 +1,331 @@
+; Marble Madness (USA) - trackball support through an SNES mouse report
+; Ophis source. Builds the complete patched ROM from the original; see
+; readme.md. The .incbin paths are relative to this file.
+;
+; Plug LatchLink (or an SNES mouse) into controller port 2. It moves the blue
+; marble in a one-player game and player 2's marble in a two-player game.
+;   - In play, each count of ball motion pushes the marble, turned 45 degrees
+;     to match the view: rolling right rolls the marble right on screen. The
+;     game's own acceleration, speed limit, slope and friction code does the
+;     rest.
+;   - Rolling fast also holds A, the game's own speed boost.
+;   - On the name screen, rolling moves the marble from letter to letter.
+;   - Left button = A, right button = Start.
+; The d-pad keeps working whenever the ball is still.
+;
+; Each frame handler starts from the NMI and is cut off by the next one, so
+; anything added here has to fit in the time left over. Space is short too:
+; the new code fills the gaps before $FF69 and some rewritten game code.
+
+; ---------------------------------------------------------------------------
+; Tuning
+; ---------------------------------------------------------------------------
+.alias PUSH_MAX   31            ; counts per axis and frame that still add
+                                ; push. Times 4 this must stay below 128: the
+                                ; game adds at most that to $01.7F safely
+.alias BOOST_MIN  8             ; counts per frame that hold A
+
+; ---------------------------------------------------------------------------
+; Game variables and routines
+; ---------------------------------------------------------------------------
+.alias STATE      $03           ; frame handler to run, an index into $8532
+.alias STATE_NAME $0E           ; name entry
+.alias HELD       $0B           ; buttons held: P1, and P2 two bytes on
+.alias PLAYERS    $12           ; 0 = one player, 1 = two
+.alias PUSH_MASK  $14           ; 1 = +Y, 2 = +X, 4 = -Y, 8 = -X
+.alias PLAYER_BTN $1E           ; HELD of the marble being moved
+.alias PAD1       $22           ; buttons as just read: P1, then P2
+.alias PAD2       $23
+.alias OBJECT     $3C           ; object being moved: 0 = P1, 1 = P2
+.alias PAD_MODE   $41           ; per player: d-pad turned 45 degrees or not
+.alias PUSH_Y     $DB           ; push along Y (the game: along both axes)
+.alias FAR_CALL   $FF69         ; call $8000+A in bank Y; keeps X and Y
+
+.alias DPAD_PUSH   9             ; push of the d-pad
+
+; ---------------------------------------------------------------------------
+; Mouse state. The game never writes $07-$09. Its random number routine
+; ($FC22) adds them in, but nothing sets them, so to the game they are
+; power-on noise. $11 is unused. Don't use $04-$06: they are the generator's
+; state.
+; ---------------------------------------------------------------------------
+.alias M_DX       $07           ; report byte 4: sign + magnitude, 0 without
+.alias M_DY       $08           ; report byte 3: a mouse
+.alias M_BTN      $09           ; report byte 2: R L s s 0 0 0 1
+.alias PUSH_X     $11           ; push along X
+
+; ---------------------------------------------------------------------------
+; Bank 0
+; ---------------------------------------------------------------------------
+.incbin "unmodified/Marble Madness (USA).nes", $00000, $0419F
+
+; Black marble: use its push for both axes. The space comes from the two
+; jumps to $C1B8, which are now one.
+.org $C18F
+        sta PUSH_X
+        lda $0A
+        and #$07
+        bne enemy_same
+        ldy $06CF,x
+        jsr $DACD
+        bpl enemy_new
+        ldy $06CF,x
+        jsr $8B21
+enemy_new:
+        sta $0400,x
+enemy_same:
+        lda $0400,x
+        jmp $C1B8
+        nop
+.checkpc $C1AF
+
+.incbin "unmodified/Marble Madness (USA).nes", $041BF, $00017
+
+.org $C1C6
+        lda PUSH_X              ; +X, was lda $DB
+
+.incbin "unmodified/Marble Madness (USA).nes", $041D8, $00011
+
+.org $C1D9
+        lda PUSH_X              ; -X, was lda $DB
+
+.incbin "unmodified/Marble Madness (USA).nes", $041EB, $039A1
+
+; Controller read, called once by every frame handler.
+.org $FB7C
+        lda #$15                ; read_ports in bank 3
+        ldy #$03
+        jsr FAR_CALL            ; returns X = player with the mouse
+        lda STATE
+        cmp #STATE_NAME
+        bne edges
+        ldy #$04                ; down, or up if negative
+        lda M_DY
+        jsr roll_to_pad
+        ldy #$01                ; right, or left if negative
+        lda M_DX
+        jsr roll_to_pad
+edges:  lda PAD1                ; as in the original: buttons held and
+        tax                     ; newly pressed
+        eor $0B
+        stx $0B
+        and PAD1
+        sta $0C
+        lda PAD2
+        tax
+        eor $0D
+        stx $0D
+        and PAD2
+        sta $0E
+        rts
+.checkpc $FBB3
+.advance $FBB3, $FF
+
+.incbin "unmodified/Marble Madness (USA).nes", $07BC3, $003A6
+
+.org $FF59
+; Press direction Y (or Y * 2) if A, a sign/magnitude count, is 2 or more.
+roll_to_pad:
+        cmp #$80                ; carry = negative
+        and #$7E
+        beq roll_done
+        tya
+        bcc roll_press
+        asl
+roll_press:
+        ora PAD1,x
+        sta PAD1,x
+roll_done:
+        rts
+.checkpc $FF69
+.advance $FF69, $FF
+
+.incbin "unmodified/Marble Madness (USA).nes", $07F79, $04BF6
+
+; ---------------------------------------------------------------------------
+; Bank 1: turn input into a push. X = OBJECT, PLAYER_BTN is set.
+; ---------------------------------------------------------------------------
+.org $CB5F
+        cpx PLAYERS             ; is this the marble the ball moves?
+        bne pad_push
+        lda M_DX
+        ora M_DY
+        and #$7F
+        beq pad_push
+        jmp ball_push
+
+; The original d-pad decoder, as a table to make room.
+pad_push:
+        lda #DPAD_PUSH
+        sta PUSH_X
+        sta PUSH_Y
+        ldy #$03
+        lda PAD_MODE,x
+        beq pad_bits
+        ldy #$07
+pad_bits:
+        lda PLAYER_BTN
+        asl
+        asl
+        asl
+        asl
+        sta M_BTN               ; done with the buttons: use as scratch
+        lda #$00
+        ldx #$04
+pad_loop:
+        asl M_BTN               ; up, down, left, right
+        bcc pad_next
+        ora pad_table,y
+pad_next:
+        dey
+        dex
+        bne pad_loop
+        sta PUSH_MASK
+        ldx OBJECT
+        rts
+pad_table:                      ; right, left, down, up
+        .byte $06, $09, $03, $0C
+        .byte $02, $08, $01, $04
+
+.checkpc $CBAD
+.advance $CBAD, $EA
+
+.incbin "unmodified/Marble Madness (USA).nes", $0CBBD, $03353
+
+.org $FF00
+ball_push:                      ; A = M_DX | M_DY without the signs
+        cmp #BOOST_MIN          ; a power of 2, so: is either this large?
+        bcc ball_signed
+        txa
+        asl
+        tay
+        lda #$80
+        ora PLAYER_BTN
+        sta PLAYER_BTN
+        sta HELD,y              ; the ramp jumps look here
+ball_signed:
+        ldx #$01                ; sign/magnitude to signed, at most 63 so
+ball_axis:                      ; that sums fit in a byte
+        lda M_DX,x
+        and #$7F
+        cmp #$40
+        bcc ball_small
+        lda #$3F
+ball_small:
+        ldy M_DX,x
+        bpl ball_store
+        eor #$FF
+        clc
+        adc #$01
+ball_store:
+        sta M_DX,x
+        dex
+        bpl ball_axis
+
+        ldx #$02                ; X push = dx + dy
+        lda M_DX
+        clc
+        adc M_DY
+        bpl ball_x
+        ldx #$08
+ball_x: jsr push_size
+        sta PUSH_X
+        stx PUSH_MASK
+        ldx #$01                ; Y push = dy - dx
+        lda M_DY
+        sec
+        sbc M_DX
+        bpl ball_y
+        ldx #$04
+ball_y: jsr push_size
+        sta PUSH_Y
+        txa
+        ora PUSH_MASK
+        sta PUSH_MASK
+        ldx OBJECT
+        rts
+
+; A = signed counts. Returns the push, 4 per count.
+push_size:
+        cmp #$80
+        bcc push_clamp
+        eor #$FF
+        adc #$00                ; carry set: negate
+push_clamp:
+        cmp #PUSH_MAX
+        bcc push_scale
+        lda #PUSH_MAX
+push_scale:
+        asl
+        asl
+        rts
+.checkpc $FF69
+.advance $FF69, $FF
+
+; ---------------------------------------------------------------------------
+; Bank 2 and the start of bank 3
+; ---------------------------------------------------------------------------
+.incbin "unmodified/Marble Madness (USA).nes", $0FF79, $080AC
+
+.org $8015                      ; unused entry in the far call table
+        jmp read_ports
+
+.incbin "unmodified/Marble Madness (USA).nes", $18028, $07EFF
+
+; ---------------------------------------------------------------------------
+; Bank 3
+; ---------------------------------------------------------------------------
+.org $FF17
+read_ports:
+        lda #$01                ; also stops the first loop after 8 bits
+        sta $4016
+        sta PAD2
+        lsr
+        sta $4016
+pads_loop:
+        lda $4016
+        and #$03
+        cmp #$01
+        rol PAD1
+        lda $4017
+        and #$03
+        cmp #$01
+        rol PAD2                ; report byte 1: 0 for a mouse
+        bcc pads_loop
+
+        ldx #$02                ; report bytes 2 to 4
+mouse_byte:
+        lda #$01
+        sta M_DX,x
+mouse_bit:
+        lda $4017
+        lsr
+        rol M_DX,x
+        bcc mouse_bit
+        dex
+        bpl mouse_byte
+
+        lda M_BTN
+        and #$0F                ; signature
+        eor #$01
+        ora PAD2
+        beq mouse_ok
+        lda #$00                ; no mouse
+        sta M_DX
+        sta M_DY
+        rts
+mouse_ok:
+        ldx PLAYERS
+        lda M_BTN
+        asl                     ; carry = right, bit 7 = left
+        and #$80                ; A
+        bcc mouse_press
+        ora #$10                ; Start
+mouse_press:
+        ora PAD1,x
+        sta PAD1,x
+        rts
+.checkpc $FF69
+.advance $FF69, $FF
+
+.incbin "unmodified/Marble Madness (USA).nes", $1FF79
